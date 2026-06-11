@@ -1,0 +1,15 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (credenciales)
+.env
+
+# Datos generados en runtime — demasiado grandes o sensibles
+data/embeddings.json
+data/index-meta.json
+data/feedback.jsonl
+data/analytics.jsonl
+
+# Logs
+*.log
+logs/

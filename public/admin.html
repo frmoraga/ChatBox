@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DICTUC - Analytics</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #003087; --primary-light: #1a4db3; --accent: #e31837;
+      --bg: #f4f6f9; --surface: #fff; --border: #dde3ec;
+      --text: #1a1a2e; --muted: #6b7280; --radius: 10px;
+      --warn: #f59e0b; --ok: #22c55e;
+    }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    header {
+      background: var(--primary); color: white;
+      padding: 0 32px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .logo { font-size: 1.1rem; font-weight: 700; letter-spacing: 1px; }
+    .logo span { font-weight: 400; opacity: 0.8; margin-left: 8px; font-size: 0.85rem; }
+    header a { color: rgba(255,255,255,0.75); text-decoration: none; font-size: 0.82rem; padding: 5px 10px; border-radius: 6px; transition: background 0.2s; }
+    header a:hover { background: rgba(255,255,255,0.15); color: white; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 28px 24px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .stat-card .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 600; }
+    .stat-card .value { font-size: 2rem; font-weight: 700; color: var(--primary); line-height: 1; }
+    .stat-card .sub { font-size: 0.8rem; color: var(--muted); }
+    .stat-card.warn .value { color: var(--warn); }
+    .stat-card.ok .value { color: var(--ok); }
+
+    .section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 20px; overflow: hidden; }
+    .section-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .section-header h2 { font-size: 0.95rem; font-weight: 600; }
+    .section-body { padding: 20px; }
+
+    /* Index status bar */
+    .index-bar {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      font-size: 0.85rem; color: var(--muted);
+    }
+    .index-bar strong { color: var(--text); }
+    .btn {
+      padding: 7px 16px; border-radius: 7px; border: none; cursor: pointer;
+      font-size: 0.8rem; font-weight: 600; transition: background 0.15s, opacity 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Activity chart */
+    .chart { display: flex; align-items: flex-end; gap: 6px; height: 80px; }
+    .bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+    .bar { background: var(--primary); border-radius: 4px 4px 0 0; width: 100%; min-height: 2px; transition: height 0.3s; }
+    .bar-label { font-size: 0.62rem; color: var(--muted); white-space: nowrap; }
+
+    /* Feedback gauge */
+    .feedback-gauge {
+      display: flex; align-items: center; gap: 16px;
+    }
+    .gauge-track {
+      flex: 1; height: 12px; background: #fee2e2; border-radius: 6px; overflow: hidden;
+    }
+    .gauge-fill { height: 100%; background: var(--ok); border-radius: 6px; transition: width 0.4s; }
+    .gauge-labels { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+    /* Terms cloud */
+    .terms { display: flex; flex-wrap: wrap; gap: 8px; }
+    .term-tag {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 20px; padding: 4px 12px;
+      font-size: 0.82rem; color: var(--text);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .term-count { font-size: 0.7rem; font-weight: 700; color: var(--primary); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    thead th { text-align: left; padding: 8px 12px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); border-bottom: 1px solid var(--border); }
+    tbody tr:hover { background: var(--bg); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.72rem; font-weight: 600; }
+    .pill-warn { background: #fef3c7; color: #92400e; }
+    .pill-ok { background: #d1fae5; color: #065f46; }
+    .pill-pos { background: #d1fae5; color: #065f46; }
+    .pill-neg { background: #fee2e2; color: #991b1b; }
+
+    .score-bar { display: flex; align-items: center; gap: 8px; }
+    .score-fill { height: 6px; border-radius: 3px; background: var(--primary); }
+    .score-fill.low { background: var(--warn); }
+    .score-num { font-size: 0.75rem; color: var(--muted); min-width: 36px; }
+
+    .empty { color: var(--muted); text-align: center; padding: 24px; font-size: 0.88rem; }
+
+    .ts { color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
+    .query-text { max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .results-list { font-size: 0.78rem; color: var(--muted); max-width: 300px; }
+    .results-list li { list-style: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    #loading { text-align: center; padding: 60px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">DICTUC <span>Analytics</span></div>
+    <a href="/">← Volver al Chat</a>
+  </header>
+
+  <div class="container" id="main" style="display:none">
+
+    <!-- Index status -->
+    <div class="section" style="margin-bottom:20px">
+      <div class="section-header">
+        <h2>Estado del Índice</h2>
+        <button class="btn btn-primary" id="reindex-btn" onclick="triggerReindex()">Re-indexar ahora</button>
+      </div>
+      <div class="section-body">
+        <div class="index-bar" id="index-bar">Cargando...</div>
+      </div>
+    </div>
+
+    <div class="stats-grid" id="stats-grid"></div>
+
+    <!-- Feedback gauge -->
+    <div class="section">
+      <div class="section-header"><h2>Feedback de usuarios</h2><span id="feedback-badge"></span></div>
+      <div class="section-body" id="feedback-body">
+        <div class="empty">Sin feedback aún.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><h2>Actividad (últimos 14 días)</h2></div>
+      <div class="section-body"><div class="chart" id="chart"></div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><h2>Términos más buscados</h2></div>
+      <div class="section-body"><div class="terms" id="terms"></div></div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <h2>Consultas sin buena respuesta</h2>
+        <span id="low-badge"></span>
+      </div>
+      <div class="section-body" id="low-body">
+        <div class="empty">Sin datos aún.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><h2>Consultas recientes</h2></div>
+      <div class="section-body" id="recent-body">
+        <div class="empty">Sin datos aún.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="loading">Cargando analytics...</div>
+
+  <script>
+    function fmt(ts) {
+      return new Date(ts).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' });
+    }
+
+    function scoreBar(score) {
+      const pct = Math.round(score * 100);
+      const low = score < 0.45;
+      return `<div class="score-bar">
+        <div class="score-fill${low ? ' low' : ''}" style="width:${Math.min(pct, 100)}px"></div>
+        <span class="score-num">${pct}%</span>
+      </div>`;
+    }
+
+    function renderTable(entries) {
+      if (!entries.length) return '<div class="empty">Sin datos aún.</div>';
+      return `<table>
+        <thead><tr>
+          <th>Fecha</th>
+          <th>Consulta</th>
+          <th>Resultados</th>
+          <th>Relevancia</th>
+          <th>Contacto</th>
+        </tr></thead>
+        <tbody>
+          ${entries.map(e => `<tr>
+            <td class="ts">${fmt(e.ts)}</td>
+            <td><div class="query-text" title="${e.query}">${e.query}</div></td>
+            <td><ul class="results-list">${(e.results || []).slice(0, 3).map(r =>
+              `<li title="${r.nombre} — ${r.unidad}">• ${r.nombre}</li>`).join('')}</ul></td>
+            <td>${scoreBar(e.topScore || 0)}</td>
+            <td><span class="pill ${e.hasContact ? 'pill-ok' : 'pill-warn'}">${e.hasContact ? 'Sí' : 'No'}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+    }
+
+    async function triggerReindex() {
+      const btn = document.getElementById('reindex-btn');
+      btn.disabled = true;
+      btn.textContent = 'Iniciando...';
+      try {
+        const res = await fetch('/api/reindex', { method: 'POST' });
+        const d = await res.json();
+        btn.textContent = d.status === 'running' ? 'Ya en progreso' : 'Indexando...';
+        setTimeout(() => loadMeta(), 3000);
+      } catch {
+        btn.textContent = 'Error';
+        btn.disabled = false;
+      }
+    }
+
+    async function loadMeta() {
+      try {
+        const res = await fetch('/api/meta');
+        const d = await res.json();
+        const bar = document.getElementById('index-bar');
+        const btn = document.getElementById('reindex-btn');
+        if (d.isIndexing) {
+          bar.innerHTML = `<span>⟳ Re-indexación en progreso...</span>`;
+          btn.disabled = true;
+          btn.textContent = 'Indexando...';
+          setTimeout(loadMeta, 5000);
+        } else {
+          const m = d.indexMeta;
+          btn.disabled = false;
+          btn.textContent = 'Re-indexar ahora';
+          if (m) {
+            bar.innerHTML = `
+              <span>Última indexación: <strong>${fmt(m.lastIndexed)}</strong></span>
+              <span>·</span>
+              <span><strong>${m.total}</strong> servicios</span>
+              <span>·</span>
+              <span>Duración: ${m.duration}s</span>
+              <span style="flex:1"></span>
+              <span style="font-size:0.75rem;color:var(--muted)">Re-indexación automática diaria a las 02:00</span>`;
+          } else {
+            bar.innerHTML = `<span>Sin datos de indexación previos.</span>`;
+          }
+        }
+      } catch {
+        document.getElementById('index-bar').textContent = 'No se pudo cargar el estado.';
+      }
+    }
+
+    async function load() {
+      try {
+        const [analyticsRes, feedbackRes] = await Promise.all([
+          fetch('/api/analytics'),
+          fetch('/api/feedback'),
+        ]);
+        const d = await analyticsRes.json();
+        const fb = await feedbackRes.json();
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('main').style.display = 'block';
+
+        // Load index meta
+        loadMeta();
+
+        // Stats grid
+        document.getElementById('stats-grid').innerHTML = `
+          <div class="stat-card">
+            <div class="label">Total consultas</div>
+            <div class="value">${d.total}</div>
+          </div>
+          <div class="stat-card ok">
+            <div class="label">Hoy</div>
+            <div class="value">${d.today}</div>
+          </div>
+          <div class="stat-card ${d.lowConfidencePct > 20 ? 'warn' : ''}">
+            <div class="label">Sin buena respuesta</div>
+            <div class="value">${d.lowConfidencePct}%</div>
+            <div class="sub">${d.lowConfidenceCount} consultas</div>
+          </div>
+          <div class="stat-card ${fb.positivePct >= 70 ? 'ok' : fb.total > 0 ? 'warn' : ''}">
+            <div class="label">Satisfacción</div>
+            <div class="value">${fb.total > 0 ? fb.positivePct + '%' : '—'}</div>
+            <div class="sub">${fb.total} valoraciones</div>
+          </div>`;
+
+        // Feedback section
+        if (fb.total > 0) {
+          document.getElementById('feedback-badge').innerHTML =
+            `<span class="pill ${fb.positivePct >= 70 ? 'pill-ok' : 'pill-warn'}">${fb.positivePct}% positivo</span>`;
+          document.getElementById('feedback-body').innerHTML = `
+            <div class="feedback-gauge">
+              <span style="font-size:0.85rem;white-space:nowrap">👍 ${fb.positive}</span>
+              <div style="flex:1">
+                <div class="gauge-track">
+                  <div class="gauge-fill" style="width:${fb.positivePct}%"></div>
+                </div>
+                <div class="gauge-labels"><span>Negativo</span><span>Positivo</span></div>
+              </div>
+              <span style="font-size:0.85rem;white-space:nowrap">${fb.negative} 👎</span>
+            </div>
+            ${fb.recent.filter(e => e.rating === -1).length > 0 ? `
+            <div style="margin-top:16px">
+              <div style="font-size:0.78rem;font-weight:600;color:var(--muted);margin-bottom:8px">CONSULTAS VALORADAS NEGATIVAMENTE</div>
+              <table>
+                <thead><tr><th>Fecha</th><th>Consulta</th><th>Valoración</th></tr></thead>
+                <tbody>
+                  ${fb.recent.filter(e => e.rating === -1).slice(0, 10).map(e => `
+                    <tr>
+                      <td class="ts">${fmt(e.ts)}</td>
+                      <td><div class="query-text" title="${e.query}">${e.query}</div></td>
+                      <td><span class="pill pill-neg">👎 Negativo</span></td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>` : ''}`;
+        }
+
+        // Activity chart
+        const days = Object.entries(d.queriesPerDay).sort(([a], [b]) => a.localeCompare(b)).slice(-14);
+        const maxVal = Math.max(...days.map(([, v]) => v), 1);
+        document.getElementById('chart').innerHTML = days.length
+          ? days.map(([day, count]) => `
+            <div class="bar-wrap" title="${day}: ${count} consultas">
+              <div class="bar" style="height:${Math.round(count / maxVal * 72)}px"></div>
+              <div class="bar-label">${day.slice(5)}</div>
+            </div>`).join('')
+          : '<div class="empty" style="width:100%">Sin actividad aún.</div>';
+
+        // Terms
+        document.getElementById('terms').innerHTML = d.topTerms.length
+          ? d.topTerms.map(([term, count]) =>
+              `<div class="term-tag">${term}<span class="term-count">${count}</span></div>`).join('')
+          : '<span style="color:var(--muted);font-size:.85rem">Sin datos aún.</span>';
+
+        // Low confidence
+        if (d.lowConfidenceQueries.length) {
+          document.getElementById('low-badge').innerHTML =
+            `<span class="pill pill-warn">${d.lowConfidenceQueries.length} consultas</span>`;
+          document.getElementById('low-body').innerHTML = renderTable(d.lowConfidenceQueries);
+        }
+
+        // Recent
+        document.getElementById('recent-body').innerHTML = renderTable(d.recent);
+
+      } catch (e) {
+        document.getElementById('loading').textContent = 'Error al cargar analytics: ' + e.message;
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DICTUC - Asistente de Servicios</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-text">DICTUC</span>
+          <span class="logo-sub">Asistente de Servicios</span>
+        </div>
+        <div class="header-actions">
+          <a href="admin.html" class="admin-link">Analytics</a>
+          <div id="status-badge" class="badge badge-loading">Conectando...</div>
+        </div>
+      </div>
+    </header>
+
+    <main id="chat-container">
+      <div id="messages">
+        <div class="message assistant">
+          <div class="message-content">
+            <p>Hola, soy el asistente de DICTUC. ¿En qué puedo ayudarte hoy?</p>
+            <p>Puedo orientarte sobre los servicios que ofrecemos en nuestras distintas unidades.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer id="input-area">
+      <form id="chat-form">
+        <textarea
+          id="user-input"
+          placeholder="Escribe tu consulta... (Enter para enviar, Shift+Enter para nueva línea)"
+          rows="1"
+          autocomplete="off"
+        ></textarea>
+        <button type="submit" id="send-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+    </footer>
+  </div>
+
+  <script src="chat.js"></script>
+</body>
+</html>
